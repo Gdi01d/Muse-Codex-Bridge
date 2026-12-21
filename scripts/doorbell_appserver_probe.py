@@ -8,8 +8,7 @@ import subprocess
 import threading
 import time
 
-from pathlib import Path
-CWD = str(Path.cwd())
+CWD = r"D:\Orca\orca-codex-sample"
 NAME = "[ChiefCat] 可見性探針"
 
 
