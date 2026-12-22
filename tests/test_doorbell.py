@@ -65,13 +65,13 @@ class DoorbellTests(unittest.TestCase):
 
     def test_label_is_not_authorization(self):
         with patch.object(doorbell, "comments", return_value=[]):
-            with self.assertRaisesRegex(RuntimeError, "dispatch comment"):
+            with self.assertRaisesRegex(RuntimeError, "owner-authored specification"):
                 doorbell.authorize(self.enqueue())
 
     def test_naming_worker_without_dispatch_mention_is_not_authorization(self):
         self.trigger["body"] = "This is a discussion about codex-worker, not dispatch"
         with patch.object(doorbell, "comments", return_value=[self.trigger]):
-            with self.assertRaisesRegex(RuntimeError, "dispatch comment"):
+            with self.assertRaisesRegex(RuntimeError, "owner-authored specification"):
                 doorbell.authorize(self.enqueue())
 
     def test_lock_excludes_another_process(self):
@@ -105,14 +105,14 @@ class DoorbellTests(unittest.TestCase):
             self.assertEqual(item["busy_count"], 1)
             self.assertEqual(execute.call_count, 1)
             report.assert_not_called()
-            self.assertEqual(json.loads(self.path.read_text())["queue"][0]["status"], "queued")
+            self.assertEqual(json.loads(self.path.read_text(encoding="utf-8"))["queue"][0]["status"], "queued")
 
     def test_success_persisted_before_cli_and_comment_then_no_replay(self):
         def execute(state, item, directory):
-            self.assertEqual(json.loads(self.path.read_text())["queue"][0]["status"], "running")
+            self.assertEqual(json.loads(self.path.read_text(encoding="utf-8"))["queue"][0]["status"], "running")
             return self.good
         def send(args, **kwargs):
-            stored = json.loads(self.path.read_text())["queue"][0]
+            stored = json.loads(self.path.read_text(encoding="utf-8"))["queue"][0]
             self.assertTrue(stored["send"]["attempted"])
             self.assertEqual(stored["status"], "report_pending")
             return subprocess.CompletedProcess(args, 0, "https://example.test/comment/1", "")
@@ -215,8 +215,9 @@ class DoorbellTests(unittest.TestCase):
              patch.object(doorbell, "run", return_value=subprocess.CompletedProcess([], 1, "", "timeout")):
             with self.assertRaisesRegex(RuntimeError, "outcome unknown"):
                 doorbell.report(self.state, item, self.path)
-            self.assertTrue(json.loads(self.path.read_text())["queue"][0]["send"]["attempted"])
+            self.assertTrue(json.loads(self.path.read_text(encoding="utf-8"))["queue"][0]["send"]["attempted"])
 
 
 if __name__ == "__main__":
     unittest.main()
+
