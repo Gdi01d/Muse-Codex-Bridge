@@ -1,12 +1,19 @@
 <div align="center">
 
-# Muse Codex Bridge
+<img src="cover.png" alt="Muse Codex Bridge — hand your Codex project to Muse and walk away, right in your native Codex conversation" width="100%">
 
-Open source · MIT · Windows (macOS/Linux experimental)
+[![Latest release](https://img.shields.io/github/v/release/Gdi01d/Muse-Codex-Bridge)](https://github.com/Gdi01d/Muse-Codex-Bridge/releases/latest)
+[![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![Windows](https://img.shields.io/badge/Windows-supported-brightgreen)
+![macOS/Linux](https://img.shields.io/badge/macOS%2FLinux-experimental-orange)
 
 English · [中文](README.zh-TW.md)
-![MIT](https://img.shields.io/badge/license-MIT-blue) ![Windows](https://img.shields.io/badge/Windows-supported-brightgreen) ![macOS/Linux](https://img.shields.io/badge/macOS%2FLinux-experimental-orange)
 
+### [Download the latest release](https://github.com/Gdi01d/Muse-Codex-Bridge/releases/latest)
+
+Windows fully supported · first connection is manual, once · macOS/Linux experimental
+
+</div>
 
 ## Still relaying messages between two AIs?
 
@@ -16,13 +23,8 @@ So you copy, paste, watch progress, relay results — **you became the human API
 
 ### This bridge deletes that human API.
 
-We've tried the existing solutions. Nice interfaces, phone remote control —
-but you're still the one watching. After a while it hits you:
-I hired two AIs, why am I the most tired one?
-
-So we took ourselves out of the middle —
-**let Muse command Codex directly, and watch it to the end.**
-
+Align on the goal with Muse, then let go. Muse commands Codex directly:
+dispatch, watch progress, steer when it drifts, retry when stuck, verify before reporting.
 **You give orders and make decisions. Muse watches.**
 
 > Others pull Codex out into their interface.
@@ -30,20 +32,42 @@ So we took ourselves out of the middle —
 > No new interface to learn, no workspace to move.
 > Tasks land in the conversation you're already using.
 
-</div>
+GPT-6.3 Astra's continuous mode is the envy: give a goal, it watches itself to the end.
+**We open-sourced that.** One difference: Astra is GPT watching itself.
+Ours is Muse watching Codex — and Muse remembers your projects, your rules,
+and why you rejected that approach last time.
 
----
+## Three minutes to start
 
-## If this sounds like you
+You need: a computer with Codex desktop, and your Muse. That's it.
+No Codex settings to change.
 
-- Codex is running and you don't dare leave, in case it goes off track
-- Halfway through a project you want a break, but context would be lost
-- Your cloud assistant knows the project but can only advise, not act
-- You copy-paste between two AIs all day
+1. [Download your platform package](https://github.com/Gdi01d/Muse-Codex-Bridge/releases/latest):
+   Windows runs `Install.cmd`, macOS/Linux runs `Install.sh`.
+   No admin, no execution-policy changes. The key is generated for you,
+   and the bridge starts at login.
+2. Open the console at `http://127.0.0.1:18766/` — real data, immediately.
+3. Click "Start pairing" to generate a 6-digit pairing code.
+   Tell your Muse the address and code; it exchanges the key, connects,
+   verifies with a small task, and reports back. Codes expire in 10 minutes.
 
-This bridge was built for you.
+That's the only manual step, and only the first time.
+After that, just state the need: "Homepage redesign tonight." "You keep an eye on this."
 
-## A day with it
+## How it works day to day
+
+**Conversations are found for you.** Each project binds one Codex conversation,
+confirmed the first time, never switched after. No match, or two lookalikes —
+Muse stops and asks, never guesses, never dispatches into a stale conversation.
+None existing — it opens a new one, and you can type in it as usual.
+Same project, same conversation: no pile of new chats, no cold start, context intact.
+
+**You can always take over.** Everything is visible in the Codex conversation.
+Type in the input box at the bottom to intervene, or tell Muse to pause or cancel.
+When a conversation has been compacted as many times as you set (5/10/15/20),
+the bridge reminds you to rotate, and the new conversation continues with a handover.
+
+**A day with it:**
 
 > **You** (heading out): "The homepage redesign — hero looks bad, fix it tonight."
 >
@@ -59,30 +83,6 @@ This bridge was built for you.
 >
 > **You** (on the way home): never touched the computer.
 
-Not a demo script. This is the real daily flow.
-
-## Continuous mode, open-sourced
-
-GPT-6.3 Astra's continuous mode is the envy: give a goal, it watches itself to the end.
-
-**We open-sourced that.**
-
-Align on the goal with Muse, then let go. Muse takes over your Codex:
-dispatch, watch progress, steer when it drifts, retry when stuck, verify before reporting.
-Until it's done, you don't need to show up.
-
-One difference: Astra is GPT watching itself. Ours is Muse watching Codex.
-And Muse remembers your projects, your rules, why you rejected that approach last time —
-it's not watching a stranger's task, it's watching your work.
-
-What you hand to Muse survives your shutdown. Reboot, the bridge comes back,
-tasks resume — you handed over a result, not babysitting a powered-on computer.
-
-Mid-project and done watching? Tell Muse "you keep an eye on this."
-Same interface, same conversation, same workspace. No handover doc, no re-explaining.
-
-**An external brain for Codex. You, off supervisor duty.**
-
 ## Why not Orca / T3 Code
 
 Other solutions are excellent cockpits: parallel agents, worktrees, diff review,
@@ -90,10 +90,6 @@ one-click PRs, phone remote — broader features than ours.
 
 **But you're still sitting in the cockpit.** You start tasks, watch progress, review diffs.
 Phone remote just moves the cockpit to your pocket; you're still the operator.
-Orca Bots take tickets from Slack, but that's a team ticket bot —
-it doesn't know your projects, your rules, or why you rejected that approach.
-
-We do one thing they don't: **your cloud assistant drives.**
 
 | | Orca / T3 Code cockpits | Muse Codex Bridge |
 |---|---|---|
@@ -105,77 +101,38 @@ We do one thing they don't: **your cloud assistant drives.**
 | Your role | Operator | Decision-maker |
 
 Want five agents in parallel? Orca. Phone PR review? T3 Code.
-**Want work to move forward while you're gone — only us.**
+**Want work to move forward while you're gone — that's this.**
 
 ## Capabilities
 
-- **Dispatch into your existing conversation** — no pile of new chats, no cold start, context intact
-- **Mid-turn steering** — change direction halfway, same turn, every time with a receipt
-- **Take over anytime** — fully visible, type in the input box, pause, cancel
-- **Automatic result return** — terminal reports return to Muse, verified, reported in plain words
-- **Human progress updates** — like a person wrote them, not log code lines
-- **Transparent queue** — parallel projects, position and blockers visible
-- **New conversations don't lock the desktop** — type in bridge-opened conversations as usual; same project, same conversation
-- **Context rotation reminders** — at your set compaction count, one-click new conversation with handover
-- **Console that just opens** — full status on one local page, no password, no manual
-- **Self-healing** — quota exhausted waits and auto-resumes, errors auto-retry (default 10, configurable), reboot brings the bridge back, tasks survive
+- **Dispatch, steer, pause, cancel** — into your existing conversation, mid-turn steering with a receipt every time
+- **Automatic result return** — terminal reports return to Muse, verified, reported in plain words, not log code lines
+- **Transparent queue** — parallel projects, position and blockers visible in the console
+- **Self-healing** — quota exhausted waits and auto-resumes, errors auto-retry (default 10, configurable), reboot brings the bridge back
 - **Your settings stay yours** — model and reasoning follow your Codex by default; the bridge never silently switches
+- **Console that just opens** — full status on one local page, no password, no manual
 
-## How it works
+## Under the hood
 
+```mermaid
+flowchart LR
+    You --> Muse["Muse (cloud)"]
+    Muse --> Bridge["Bridge (your computer)"]
+    Bridge --> Codex["Codex desktop (your computer)"]
+    Codex -. "progress + results" .-> Muse
 ```
-You ──► Muse (cloud) ──► Bridge (your computer) ──► Codex desktop (your computer)
-              ▲                                            │
-              └────────── progress + results ──────────────┘
-```
 
-Context is handled too: same project, same conversation, all prior discussion present.
-No cold start, no re-explaining. At your set compaction count, the bridge reminds you
-to rotate, and the new conversation continues with a handover. Other multi-agent
-workbenches open a pile of new sessions, each needing background re-fed; we use one
-conversation that knows you better over time — and saves tokens: no re-fed background,
-no cold cache, one sentence per dispatch.
+The bridge runs on your computer with two ports: **18766** is your local console
+(the only one you touch), **8766** is Muse's dispatch interface.
+Pairing codes are generated in the console; Muse exchanges them for a key
+over your private network (e.g. Tailscale). Keys are generated at install
+and handed over after pairing, never through chat.
+Every operation has a receipt: **"sent" never impersonates "done."**
 
-The bridge runs on your computer with two ports: 18766 is your local console,
-8766 is Muse's dispatch interface. Pairing codes are generated in the console;
-Muse exchanges them for a key. Muse connects over your private network (e.g. Tailscale).
-Keys are generated at install and handed over after pairing, never through chat.
-Dispatch, steer, pause, cancel, new conversation — every operation has a receipt:
-**"sent" never impersonates "done."**
-
-## Three minutes to start
-
-You need: a computer with Codex desktop, and your Muse. That's it.
-No Codex settings to change.
-
-1. Download your platform package: Windows runs `Install.cmd`,
-   macOS/Linux runs `Install.sh`. No admin, no execution-policy changes.
-   Key auto-generated, bridge starts at login.
-2. Open the console at `http://127.0.0.1:18766/` — real data, immediately.
-3. Click "Start pairing" to generate a 6-digit pairing code.
-   Tell your Muse the address and code; it exchanges the key, connects,
-   verifies with a small task, and reports back. Codes expire in 10 minutes.
-
-## What using it feels like
-
-**First time, one step.** Open `http://127.0.0.1:18766/`, click
-"Start pairing", give Muse the address and pairing code.
-It connects, verifies, and tells you it's through.
-
-**After that, just state the need.** "Homepage redesign tonight."
-"You keep an eye on this." Muse dispatches into the right Codex
-conversation, watches to the end, reports the conclusion.
-
-**How conversations are found.** Each project binds one conversation,
-confirmed the first time, never switched after. No match, or two lookalikes —
-Muse stops and asks, never guesses. None existing — it opens a new one,
-and you can type in it as usual.
-
-**Watching and intervening.** Everything is visible in the Codex conversation.
-Type in the input box at the bottom, or tell Muse.
-
-**Two addresses.** 18766 is your local console — the only one you touch.
-8766 is Muse's dispatch interface. That's its business.
+Security: keys generated locally; the remote interface always authenticates;
+the local console is no-key, read-only, loopback-only.
+Secrets never enter chat, logs, command lines, or the repo.
+Every package passes a secret scan with zero hits.
 
 ## Honest limitations
 
@@ -206,13 +163,6 @@ are cleaned out. Codex itself is untouched.
 
 Claude Code and other coding agents: architecturally feasible, but we have no
 test environment at hand. Have the device? Collaborate and let's run it through.
-
-## Security
-
-Keys generated locally; the remote interface always authenticates.
-The local console is no-key, read-only, loopback-only.
-Secrets never enter chat, logs, command lines, or the repo.
-Every package passes a secret scan with zero hits.
 
 ## License
 
