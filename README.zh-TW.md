@@ -5,6 +5,8 @@
 開源 · MIT · Windows（macOS／Linux 實驗）
 
 [English](README.md) · 中文
+![MIT](https://img.shields.io/badge/license-MIT-blue) ![Windows](https://img.shields.io/badge/Windows-supported-brightgreen) ![macOS/Linux](https://img.shields.io/badge/macOS%2FLinux-experimental-orange)
+
 
 ## 你還在當傳話筒嗎？
 

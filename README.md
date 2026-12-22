@@ -5,6 +5,8 @@
 Open source · MIT · Windows (macOS/Linux experimental)
 
 English · [中文](README.zh-TW.md)
+![MIT](https://img.shields.io/badge/license-MIT-blue) ![Windows](https://img.shields.io/badge/Windows-supported-brightgreen) ![macOS/Linux](https://img.shields.io/badge/macOS%2FLinux-experimental-orange)
+
 
 ## Still relaying messages between two AIs?
 
