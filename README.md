@@ -21,7 +21,23 @@ Your cloud assistant knows your projects but can't touch your code.
 Codex can change code but only listens to you, sitting at the computer.
 So you copy, paste, watch progress, relay results — **you became the human API between two AIs.**
 
+If this sounds familiar:
+
+- Codex is running and you don't dare leave the computer, in case it drifts with nobody to catch it
+- You want to stop halfway, but dread coming back to lost context and re-explaining everything
+- Your cloud assistant knows your project cold, yet can only advise — it can't act
+- Every day it's copy-paste between two AIs, relaying messages until you question your life choices
+
+Then this bridge was made for you.
+
 ### This bridge deletes that human API.
+
+Honestly, we've used most of what's out there.
+However nice the interface, however remote-controllable from your phone,
+at the end of the day *you* are still the one watching.
+Watch long enough and one thought remains: I hired two AIs — why am I the most tired one here?
+
+So we removed ourselves from the middle — Muse commands Codex directly, and watches until it's done.
 
 Align on the goal with Muse, then let go. Muse commands Codex directly:
 dispatch, watch progress, steer when it drifts, retry when stuck, verify before reporting.
@@ -36,6 +52,18 @@ GPT-6.3 Astra's continuous mode is the envy: give a goal, it watches itself to t
 **We open-sourced that.** One difference: Astra is GPT watching itself.
 Ours is Muse watching Codex — and Muse remembers your projects, your rules,
 and why you rejected that approach last time.
+It isn't watching a stranger's task. It's watching your work.
+
+What you hand to Muse survives your shutdown. Reboot the computer,
+the bridge comes back on its own, and the task carries on —
+you assigned a result, not a vigil over a powered-on machine.
+
+Halfway through a project and done watching? Same thing:
+tell Muse "you keep an eye on this" and walk away.
+Original interface, original conversation, original workspace — no handover doc,
+no re-explaining. It keeps going; you come back to the conclusion.
+
+**An external brain for Codex. One less job — supervisor — for you.**
 
 ## Three minutes to start
 
