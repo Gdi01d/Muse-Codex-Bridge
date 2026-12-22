@@ -112,6 +112,75 @@ class NativeQueueTests(unittest.TestCase):
     def calls(self, method):
         return [call for call in self.client.request.call_args_list if call.args[0] == method]
 
+    def prepare_stall(self, *, writer_is_busy=False):
+        self.consume_at = 100
+        previous = {"id": "previous", "status": "interrupted",
+                    "completedAt": 1730000001, "items": []}
+        original = self.request
+        direct = False
+
+        def request(method, params):
+            nonlocal direct
+            if method == "thread/resume":
+                self.assertEqual(params, {"threadId": self.thread["id"]})
+                self.assertEqual(self.snapshots[-1]["native_submission"]["state"], "takeover_ready")
+                self.assertFalse(self.enqueued)
+                if writer_is_busy:
+                    raise app.RPCError(method, {"code": -32600,
+                                               "message": "thread already has an active writer"})
+                return {}
+            if method == "turn/start":
+                self.assertEqual(self.snapshots[-1]["native_submission"]["state"], "takeover_starting")
+                self.assertEqual(params["clientUserMessageId"], self.client_id)
+                self.assertEqual(params["input"], [{"type": "text", "text": self.prompt}])
+                self.assertEqual(params["threadId"], self.thread["id"])
+                self.assertFalse(self.enqueued)
+                direct = True
+                return {"turn": self.task_turn()}
+            if method == "thread/turns/list" and direct:
+                return {"data": [self.task_turn(), previous], "nextCursor": None}
+            result = original(method, params)
+            if method == "thread/turns/list":
+                result["data"].append(previous)
+            return result
+
+        self.client.request.side_effect = request
+
+    def test_stalled_queue_after_interrupt_takes_over_in_same_thread(self):
+        self.prepare_stall()
+        self.assertEqual(self.run_dispatch(takeover_seconds=2)["status"], "done")
+        methods = [call.args[0] for call in self.client.request.call_args_list]
+        self.assertEqual(methods.count("turn/start"), 1)
+        self.assertLess(methods.index("thread/queue/delete"), methods.index("thread/resume"))
+        self.assertLess(methods.index("thread/resume"), methods.index("turn/start"))
+
+    def test_takeover_does_not_send_when_delete_loses_race(self):
+        self.prepare_stall()
+        self.delete_result = False
+        self.assertEqual(self.run_dispatch(takeover_seconds=2)["status"], "done")
+        self.assertEqual(len(self.calls("thread/queue/delete")), 1)
+        self.assertFalse(self.calls("thread/resume"))
+        self.assertFalse(self.calls("turn/start"))
+
+    def test_takeover_does_not_delete_when_client_turn_exists(self):
+        self.prepare_stall()
+        self.consume_at = 2
+        self.assertEqual(self.run_dispatch(takeover_seconds=2)["status"], "done")
+        self.assertFalse(self.calls("thread/queue/delete"))
+        self.assertFalse(self.calls("turn/start"))
+
+    def test_takeover_busy_writer_leaves_safe_retry_checkpoint(self):
+        self.prepare_stall(writer_is_busy=True)
+        with self.assertRaises(app.RPCError) as error:
+            self.run_dispatch(takeover_seconds=2)
+        self.assertTrue(app.writer_busy(error.exception))
+        self.assertEqual(self.record["native_submission"]["state"], "takeover_ready")
+        self.assertFalse(self.calls("turn/start"))
+        self.prepare_stall()
+        self.assertEqual(self.run_dispatch(takeover_seconds=2)["status"], "done")
+        self.assertEqual(len(self.calls("thread/queue/add")), 1)
+        self.assertEqual(len(self.calls("thread/queue/delete")), 1)
+
     def restore_receipt(self, state="queued", **changes):
         self.client_id = str(uuid.uuid5(uuid.NAMESPACE_URL, "muse-bridge:" + self.submission_id))
         self.record["native_submission"] = {

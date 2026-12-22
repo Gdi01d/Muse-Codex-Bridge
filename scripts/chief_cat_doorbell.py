@@ -13,7 +13,7 @@ import sys
 import time
 import uuid
 
-REPO = "Gdi01d/orca-codex-sample"
+REPO = "example/bridge-tasks"
 MODEL = "gpt-6.2-sol"
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -121,7 +121,7 @@ def authorize(item):
         trigger = {"id": f"body-{item['number']}", "body": issue["body"],
                    "user": issue["user"]}
     else:
-        raise RuntimeError("owner dispatch trigger naming codex-worker is required")
+        raise RuntimeError("owner dispatch comment trigger naming codex-worker is required")
     version = digest(issue["body"] + "\n" + trigger["body"])
     if item.get("version") and item["version"] != version:
         raise RuntimeError("specification changed; reconcile before continuing")
@@ -238,72 +238,8 @@ def report(state, item, path):
 
 
 def poll_local_queue(state, path):
-    """Durable local-only dispatch; caller holds queue.lock across the turn."""
-    from doorbell_appserver import Client, dispatch
-    queue_dir = path.parent / "local-queue"
-    if not queue_dir.exists():
-        return False
-    projects_path = path.parent / "appserver-projects.json"
-    projects = json.loads(projects_path.read_text(encoding="utf-8")) if projects_path.exists() else {}
-    done_dir = path.parent / "local-done"
-    journal_dir = path.parent / "local-pending"
-    done_dir.mkdir(exist_ok=True)
-    journal_dir.mkdir(exist_ok=True)
-    for task_file in sorted(queue_dir.glob("*.json")):
-        done_path = done_dir / task_file.name
-        if done_path.exists():
-            task_file.unlink()  # completion already durable; never execute it twice
-            return True
-        journal = journal_dir / task_file.name
-        if journal.exists():
-            journal.unlink()  # stale pending from a crashed run; retry the task
-        data = json.loads(task_file.read_text(encoding="utf-8"))
-        project = data.get("project") or state["workspace"]
-        if not isinstance(project, str) or not project.strip():
-            raise ValueError("project must be a nonempty string")
-        if not isinstance(data.get("spec"), str) or not data["spec"].strip():
-            raise ValueError("spec must be a nonempty string")
-        record = projects.setdefault(project, {})
-        if data.get("thread_id"):
-            # Direct takeover: dispatch into the named existing thread,
-            # the same way the owner selects it in the UI and types.
-            record["thread_id"] = data["thread_id"]
-            record["status"] = "ready"
-        if record.get("status") == "creating":
-            raise RuntimeError("thread creation outcome unknown; reconcile manually")
-        save(journal, {"status": "pending", "time": now(), "retries": 0,
-                       "project": project, "spec_sha256": digest(data["spec"])})
-        client = None
-        try:
-            executable = shutil.which("codex.cmd" if os.name == "nt" else "codex")
-            if not executable:
-                raise RuntimeError("codex unavailable; reconcile manually")
-            client = Client([executable, "app-server", "--stdio"], 1800, state["workspace"])
-            result = dispatch(client, data.get("workspace") or state["workspace"],
-                              data.get("project") or Path(state["workspace"]).name, data["spec"],
-                              record, lambda: save(projects_path, projects),
-                              strict=bool(data.get("thread_id")), effort=data.get("effort") or "low")
-        except Exception as exc:
-            # Record the real error and move on; one failed task must not
-            # block the whole queue behind a manual-reconciliation stop.
-            save(done_path, {"title": data.get("title", ""), "project": project,
-                             "completed_at": now(), "exit_code": 1,
-                             "report": f"執行失敗：{type(exc).__name__}: {exc}"})
-            save(journal, {"status": "failed", "error": f"{type(exc).__name__}: {exc}"})
-            task_file.unlink()
-            print(f"Local task {task_file.name} failed: {exc}")
-            return True
-        finally:
-            if client:
-                client.close()
-        # Publish completion only after the app-server process has exited.
-        save(done_path, {"title": data.get("title", ""), "project": project,
-                         "completed_at": now(), "appserver_exited": True, **result})
-        save(journal, {"status": "done", "thread_id": result["thread_id"]})
-        task_file.unlink()
-        print(f"Local task {task_file.name} done exit={result['exit_code']}")
-        return True
-    return False
+    from doorbell_scheduler import drain
+    return drain(state, path)
 
 
 def poll(state, path):
@@ -322,12 +258,6 @@ def poll(state, path):
         authorize(item)
         item.update(status="running", attempts=item["attempts"] + 1, started_at=now())
         save(path, state)
-        # Owner visibility: announce start on the issue (best effort, never blocks work).
-        try:
-            run(["gh", "issue", "comment", str(item["number"]), "--repo", REPO,
-                 "--body", "門鈴：已接單，Codex 開始幹活，完成後在本議題回報正文。"])
-        except Exception:
-            pass
         result = execute(state, item, path.parent)
         if result["busy"]:
             item.update(status="queued", attempts=item["attempts"] - 1,

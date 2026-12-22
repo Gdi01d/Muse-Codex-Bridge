@@ -64,6 +64,10 @@ def connection_status(root):
             "reason": "啟動條件具備；尚未驗證桌面是否接受呼叫"}
 
 
+class DesktopCreateError(RuntimeError):
+    """A safe, normalized reason from the desktop create tool."""
+
+
 class DesktopClient(Client):
     def send(self, value):
         super().send({"jsonrpc": "2.0", **value})
@@ -74,9 +78,13 @@ def call_tool(server, name, arguments, *, timeout=20):
         raise ValueError("未允許的桌面工具")
     caller = os.environ.get("CODEX_THREAD_ID")
     if not caller or not os.environ.get("CODEX_APP_TOOLS_PIPE_PATH"):
+        if name == "create_thread":
+            raise DesktopCreateError("desktop_connection_missing")
         raise RuntimeError("目前程序沒有桌面提供的工具連線；未送出")
     node = shutil.which("node")
     if not node or not Path(server).is_file():
+        if name == "create_thread":
+            raise DesktopCreateError("desktop_tool_or_node_missing")
         raise RuntimeError("桌面官方工具程式或 Node 不存在；未送出")
     client = DesktopClient([node, str(server)], timeout)
     try:
@@ -86,6 +94,18 @@ def call_tool(server, name, arguments, *, timeout=20):
         result = client.request("tools/call", {"name": name, "arguments": arguments,
                                 "_meta": {"openai/threadId": caller}})
         if result.get("isError"):
+            if name == "create_thread":
+                # Classify tool output without persisting raw text (it can echo inputs).
+                detail = " ".join(str(i.get("text", "")) for i in result.get("content", [])
+                                  if i.get("type") == "text").lower()
+                if "project" in detail and any(term in detail for term in
+                                               ("not found", "unknown project", "no project")):
+                    raise DesktopCreateError("project_not_found")
+                if "permission" in detail or "unauthorized" in detail:
+                    raise DesktopCreateError("permission_denied")
+                if "invalid" in detail:
+                    raise DesktopCreateError("invalid_arguments")
+                raise DesktopCreateError("tool_rejected")
             raise RuntimeError("桌面工具拒絕請求；未確認送達")
         return result
     finally:
