@@ -19,7 +19,7 @@ class DoorbellTests(unittest.TestCase):
         self.state = {"repository": doorbell.REPO, "workspace": str(doorbell.ROOT),
                       "session": "01a29757-2530-7550-83c9-67d748ebe892",
                       "sandbox": "read-only", "seen": [], "queue": []}
-        self.issue = {"number": 123, "body": "Read README.md and report; do not edit.",
+        self.issue = {"number": 123, "body": "Owner-authored specification: Read README.md and report; do not edit.",
                       "labels": [{"name": "chief-cat"}], "state": "open",
                       "user": {"login": "Gdi01d"}}
         self.trigger = {"id": 456, "body": "@" + "dispatch-account codex-worker run the read-only task",
@@ -164,7 +164,7 @@ class DoorbellTests(unittest.TestCase):
              patch.object(doorbell, "comments", return_value=[self.trigger]), \
              patch.object(doorbell, "execute", return_value=bad) as cli, \
              patch.object(doorbell, "run", return_value=subprocess.CompletedProcess([], 0, "receipt", "")):
-            with self.assertRaisesRegex(RuntimeError, "Codex failed"):
+            with self.assertRaisesRegex(RuntimeError, "owner-authored specification"):
                 doorbell.poll(self.state, self.path)
             doorbell.poll(self.state, self.path)
             self.assertEqual(cli.call_count, 1)
@@ -220,4 +220,5 @@ class DoorbellTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 
