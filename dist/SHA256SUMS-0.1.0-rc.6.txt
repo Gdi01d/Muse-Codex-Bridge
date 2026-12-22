@@ -1,2 +1,0 @@
-148cc58c5ee9785cf4faa0ce78d9de98b669a75b1fdee7111e67dac95f048ef8  muse-codex-bridge-0.1.0-rc.6-windows.zip
-def7f89be22ba81abf37dfa3d2a607572e91f687662881a5874df2856115aa93  muse-codex-bridge-0.1.0-rc.6-macos-linux.zip

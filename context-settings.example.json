@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "interval": 5,
+  "strong_at": 10,
+  "counting_mode": "auto",
+  "thresholds": null
+}
