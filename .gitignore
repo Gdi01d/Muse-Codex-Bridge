@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+*auth-verifier*
+*.log
+dist/
+local-queue/
+local-pending/
+local-done/
+docs/live-verification.json
+docs/browser-verification.json
