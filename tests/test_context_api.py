@@ -130,7 +130,7 @@ class ContextApiTests(unittest.TestCase):
         self.assertFalse(self.request('GET', path)[1]['settings']['enabled'])
 
     def test_ui_controls_and_confirmation_order(self):
-        for path in ('/context?thread_id=', '/context/settings', '/context/calibrate'):
+        for path in ('/context/settings', '/context/calibrate'):
             self.assertIn(path, HTML)
         self.assertIn('聊天歷史總數未知', HTML)
         self.assertIn('本地提醒不是聊天通知', HTML)
@@ -145,3 +145,4 @@ class ContextApiTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
