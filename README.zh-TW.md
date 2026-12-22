@@ -223,7 +223,7 @@ MIT。隨便用、隨便改，保留版權聲明即可。
 USDT（EVM 地址，BSC／Arbitrum／Plasma 均可）：
 `0x9aCdCAF301D23c5204Fb6B53e8e9e4e2c02dac1f`
 
-<img src="donate-qr.png" width="180" alt="USDT 收款二維碼">
+<img src="donate-qr.svg" width="180" alt="USDT 收款二維碼">
 
 ### Orca、T3 Code 等方案讓你開得更快。
 ### 我們讓你不用開。

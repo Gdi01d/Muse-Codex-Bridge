@@ -227,7 +227,7 @@ If this project helped you, buy the author a coffee ☕
 USDT (EVM address, BSC / Arbitrum / Plasma):
 `0x9aCdCAF301D23c5204Fb6B53e8e9e4e2c02dac1f`
 
-<img src="donate-qr.png" width="180" alt="USDT QR code">
+<img src="donate-qr.svg" width="180" alt="USDT QR code">
 
 ### Orca and T3 Code help you drive faster.
 ### We make sure you don't have to drive.
