@@ -67,7 +67,8 @@ no re-explaining. It keeps going; you come back to the conclusion.
 
 ## Three minutes to start
 
-You need: a computer with Codex desktop, and your Muse. That's it.
+You need: a computer with Codex desktop, your Muse, and a free Tailscale account.
+Claude lives in the cloud and reaches this computer through your private network — the setup wizard walks you through it, step by step, filling in whatever is missing.
 No Codex settings to change.
 
 1. [Download your platform package](https://github.com/Gdi01d/Muse-Codex-Bridge/releases/latest):
@@ -139,6 +140,12 @@ Want five agents in parallel? Orca. Phone PR review? T3 Code.
 - **Self-healing** — quota exhausted waits and auto-resumes, errors auto-retry (default 10, configurable), reboot brings the bridge back
 - **Your settings stay yours** — model and reasoning follow your Codex by default; the bridge never silently switches
 - **Console that just opens** — full status on one local page, no password, no manual
+
+## When there's an update, Muse tells you
+
+The bridge checks GitHub once a day for the latest release. When an update
+is out, your Muse tells you and walks you through updating. Nothing installs
+itself behind your back — it moves only when you say so.
 
 ## Under the hood
 
