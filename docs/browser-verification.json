@@ -1,0 +1,20 @@
+{
+  "mock_ui": {
+    "browser": "Ego Lite 0.6.5.39",
+    "chromium": "158.0.8127.89",
+    "screenshot": "C:\\Users\\Gdi01d\\AppData\\Local\\Temp\\doorbell-ui-6f7903b23b8f4ac785ac4094f72d9651\\connected-form.png",
+    "requests": "C:\\Users\\Gdi01d\\AppData\\Local\\Temp\\doorbell-ui-6f7903b23b8f4ac785ac4094f72d9651\\requests.jsonl",
+    "html_source_sha256": "f4c881bedb52dbb33de120beb30974f73e133faf20e33454ee483f91d0dc3090",
+    "backend": "mock only",
+    "closed": true
+  },
+  "native_ui": {
+    "thread_id": "01a29858-bf90-76b1-abcb-1979a04b82bd",
+    "navigated": true,
+    "screenshot": "C:\\Users\\Gdi01d\\AppData\\Local\\Temp\\muse-native-ui-GWb0yS\\isolated-thread-native.png",
+    "observation": "Conversation and Chinese visible after bridge shutdown; compose box visible, no writer-conflict banner in captured frame.",
+    "typing_or_sending_tested": false,
+    "simultaneous_takeover_tested": false,
+    "project_section_equivalence_tested": false
+  }
+}

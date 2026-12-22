@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "project": "muse-codex-bridge",
+  "author": "Gdi01d",
+  "version": "0.1.0-rc.7",
+  "archives": {
+    "muse-codex-bridge-0.1.0-rc.7-windows.zip": {
+      "sha256": "5ae978bb0414cc84e94e49f84f7485fae54b7cb144ed717caf563fc91a03f7ca",
+      "bytes": 147495,
+      "files": 36
+    },
+    "muse-codex-bridge-0.1.0-rc.7-macos-linux.zip": {
+      "sha256": "9e8e2036b09246da7968a3c81b9fe1c650879a75dc99436137264dc91e16d613",
+      "bytes": 147431,
+      "files": 36
+    }
+  },
+  "pattern_findings": 0,
+  "secret_rules": 5,
+  "personal_rules": 3,
+  "git_history_scanned": false,
+  "limitations": "Allowlisted source archives only; no Git-history or full privacy audit. macOS/Linux install and desktop integration are not claimed as live-tested.",
+  "manifest": "SHA256SUMS-0.1.0-rc.7.txt"
+}

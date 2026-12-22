@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "version": "0.1.0-rc.4",
+  "archives": {
+    "muse-codex-bridge-0.1.0-rc.4-windows.zip": {
+      "sha256": "38617418a07854f1bac34fceb1c56655697791183aa5ae3f9523b55a2bf68ac1",
+      "bytes": 142529,
+      "files": 36
+    },
+    "muse-codex-bridge-0.1.0-rc.4-macos-linux.zip": {
+      "sha256": "d95f3f3e45a2657520e403bdded25923295df61d9e045468c1c04ca548c57273",
+      "bytes": 142465,
+      "files": 36
+    }
+  },
+  "pattern_findings": 0,
+  "secret_rules": 5,
+  "personal_rules": 3,
+  "git_history_scanned": false,
+  "limitations": "Allowlisted source archives only; no Git-history or full privacy audit. macOS/Linux install and desktop integration are not claimed as live-tested.",
+  "manifest": "SHA256SUMS-0.1.0-rc.4.txt"
+}
