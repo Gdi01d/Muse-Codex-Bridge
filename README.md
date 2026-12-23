@@ -68,7 +68,7 @@ no re-explaining. It keeps going; you come back to the conclusion.
 ## Three minutes to start
 
 You need: a computer with Codex desktop, your Muse, and a free Tailscale account.
-Claude lives in the cloud and reaches this computer through your private network — the setup wizard walks you through it, step by step, filling in whatever is missing.
+Muse lives in the cloud and reaches this computer through your private network — the setup wizard walks you through it, step by step, filling in whatever is missing.
 No Codex settings to change.
 
 **Connect Muse to the same private network.** Sign in to Tailscale on the bridge computer. On the device or cloud runtime that runs Muse, join the same tailnet using its supported Tailscale setup. Have the tailnet admin allow Muse to reach the bridge address and port, then use that private address when pairing. If Muse cannot join the tailnet or reach the bridge through an approved private connection, do not expose the bridge publicly.
