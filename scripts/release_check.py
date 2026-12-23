@@ -19,7 +19,7 @@ PERSONAL = [re.compile(r'(?i)[A-Z]:\\Users\\[^\\\s]+'),
             re.compile(r'(?i)D:\\Orca\\'), re.compile('Gdi' + '01d')]
 
 
-VERSION = "0.1.0-rc.7"
+VERSION = "0.1.0-rc.8"
 ROOT_FILES = ("Install.cmd", "Install.sh", "Stop.cmd", "LICENSE", ".gitignore", "CHANGELOG.md",
               "context-settings.example.json")
 MODULES = ("chief_cat_doorbell.py", "doorbell_appserver.py", "doorbell_context.py",
@@ -60,6 +60,14 @@ def scan_text(text, label, include_personal=False):
     if member == "scripts/doorbell_window.py":
         privacy_text = privacy_text.replace(
             f'<footer class="muted">muse-codex-bridge · {VERSION} · Author: {attribution}</footer>', "", 1)
+    if member in {"README.md", "README.zh-TW.md"}:
+        # Only the project's public links and existing attribution.
+        repo = f"{attribution}/Muse-Codex-Bridge"
+        for public in (f"https://github.com/{repo}/releases/latest",
+                       f"https://img.shields.io/github/v/release/{repo}",
+                       f"a credit to {attribution} with a link back",
+                       f"原作者 {attribution} 和項目鏈接"):
+            privacy_text = privacy_text.replace(public, "")
     patterns = PATTERNS + (PERSONAL if include_personal else [])
     return [{'file': label, 'rule': i + 1} for i, pattern in enumerate(patterns) if pattern.search(text if i < len(PATTERNS) else privacy_text)]
 

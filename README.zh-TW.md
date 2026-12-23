@@ -67,6 +67,8 @@ GPT-6.3 Astra 最讓人眼饞的是持續模式：給一個目標，它自己盯
 你需要：一台裝了 Codex 桌面的電腦、你的 Muse，和一個免費的 Tailscale 帳號。
 Muse 在雲端，要經你的私有網絡連進這台電腦——安裝嚮導會帶你一步步接好，缺哪步補哪步。不用改 Codex 的任何設定。
 
+**讓 Muse 加入同一個私有網絡。** 在橋所在電腦登入 Tailscale，再用 Muse 所在裝置或雲端環境支援的方式，加入同一個 Tailscale 私有網絡。請網絡管理員允許 Muse 存取橋的位址與連接埠，再用該私有位址配對。如果 Muse 無法加入，也沒有獲准的私有連線方式，請勿把橋公開到網際網路。
+
 1. [下載對應系統的發行包](https://github.com/Gdi01d/Muse-Codex-Bridge/releases/latest)：
    Windows 跑 `Install.cmd`，macOS／Linux 跑 `Install.sh`。
    不用管理員，不改執行政策。密鑰自動生成，橋隨登入啟動。
