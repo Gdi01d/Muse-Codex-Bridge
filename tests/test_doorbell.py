@@ -21,9 +21,9 @@ class DoorbellTests(unittest.TestCase):
                       "sandbox": "read-only", "seen": [], "queue": []}
         self.issue = {"number": 123, "body": "Owner-authored specification: Read README.md and report; do not edit.",
                       "labels": [{"name": "chief-cat"}], "state": "open",
-                      "user": {"login": "Gdi01d"}}
+                      "user": {"login": "example"}}
         self.trigger = {"id": 456, "body": "@" + "dispatch-account codex-worker run the read-only task",
-                        "user": {"login": "Gdi01d"}}
+                        "user": {"login": "example"}}
         self.good = {"exit_code": 0, "busy": False, "session_usage": None,
                      "report_file": "local.txt", "report_sha256": "0" * 64}
         self.auth = patch.object(doorbell, "gh_json", return_value=self.issue)
@@ -65,13 +65,13 @@ class DoorbellTests(unittest.TestCase):
 
     def test_label_is_not_authorization(self):
         with patch.object(doorbell, "comments", return_value=[]):
-            with self.assertRaisesRegex(RuntimeError, "owner-authored specification"):
+            with self.assertRaisesRegex(RuntimeError, "dispatch comment trigger"):
                 doorbell.authorize(self.enqueue())
 
     def test_naming_worker_without_dispatch_mention_is_not_authorization(self):
         self.trigger["body"] = "This is a discussion about codex-worker, not dispatch"
         with patch.object(doorbell, "comments", return_value=[self.trigger]):
-            with self.assertRaisesRegex(RuntimeError, "owner-authored specification"):
+            with self.assertRaisesRegex(RuntimeError, "dispatch comment trigger"):
                 doorbell.authorize(self.enqueue())
 
     def test_lock_excludes_another_process(self):
@@ -164,7 +164,7 @@ class DoorbellTests(unittest.TestCase):
              patch.object(doorbell, "comments", return_value=[self.trigger]), \
              patch.object(doorbell, "execute", return_value=bad) as cli, \
              patch.object(doorbell, "run", return_value=subprocess.CompletedProcess([], 0, "receipt", "")):
-            with self.assertRaisesRegex(RuntimeError, "owner-authored specification"):
+            with self.assertRaisesRegex(RuntimeError, "Codex failed"):
                 doorbell.poll(self.state, self.path)
             doorbell.poll(self.state, self.path)
             self.assertEqual(cli.call_count, 1)

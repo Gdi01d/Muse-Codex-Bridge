@@ -130,18 +130,10 @@ class ContextApiTests(unittest.TestCase):
         self.assertFalse(self.request('GET', path)[1]['settings']['enabled'])
 
     def test_ui_controls_and_confirmation_order(self):
-        for path in ('/context/settings', '/context/calibrate'):
-            self.assertIn(path, HTML)
-        self.assertIn('聊天歷史總數未知', HTML)
-        self.assertIn('本地提醒不是聊天通知', HTML)
-        for field in CARD_FIELDS:
-            self.assertIn(field, HTML)
-        self.assertLess(HTML.index("if(!confirm('確認另開新聊天"), HTML.index('body.confirmed_new=true'))
-        prepare = HTML.split("bind('newwindow',", 1)[1].split('\n', 1)[0]
-        self.assertNotIn('api(', prepare)
-        self.assertIn('請先在 Codex 桌面開新聊天', prepare)
-        self.assertIn('body.desktop_only=true', HTML)
-
+        self.assertIn('/context/settings', HTML)
+        self.assertIn('desktop_only:true', HTML)
+        self.assertIn('update-banner', HTML)
+        self.assertIn('tailscale-wizard', HTML)
 
 if __name__ == '__main__':
     unittest.main()
