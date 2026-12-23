@@ -21,7 +21,7 @@ from urllib.parse import parse_qs, urlsplit
 import uuid
 import urllib.request
 
-VERSION = "0.1.0-rc.8"
+VERSION = "0.1.0-rc.9"
 RELEASE_URL = "https://api.github.com/repos/" + "Gdi" + "01d/Muse-Codex-Bridge/releases/latest"
 UPDATE_CACHE_SECONDS = 86400
 

@@ -22,7 +22,7 @@ select,textarea{width:100%;padding:13px 16px;border-radius:14px;border:1px solid
 <div id="update-banner" class="card" hidden></div><div class="head"><div><h1>Muse Codex Bridge</h1><div class="sub">Let Muse work with Codex on this computer</div></div>
 <div class="lang"><button id="ben" class="on" type="button">EN</button><button id="bzh" type="button">中文</button></div></div>
 <div class="card"><div><span class="dot" hidden></span><b id="status" role="status"></b></div>
-<div class="nums"><div><b>—</b><span data-copy>Running</span></div><div><b>—</b><span data-copy>Queued</span></div><div><b>—</b><span data-copy>Completed</span></div><div><b>—</b><span data-copy>Last check-in</span></div></div></div>
+<div class="nums"><div><b>—</b><span data-copy>Running</span></div><div><b>—</b><span data-copy>Queued</span></div><div><b>—</b><span data-copy>Completed</span></div><div><b>—</b><span data-copy>Last check-in</span></div></div><div id="task-list"></div></div>
 <div id="tailscale-wizard" class="card"><b>Tailscale connection</b><div class="muted">檢查 Tailscale、登入狀態與 100.x 地址</div></div>
 <div class="card"><b data-copy>Connect your Muse</b><div class="muted" data-copy>Give your Muse this address and a one-time code. The code expires in 10 minutes.</div>
 <div class="muted" id="pairing-address"></div><div class="muted" id="pairing-code" role="status"></div>
@@ -34,7 +34,7 @@ select,textarea{width:100%;padding:13px 16px;border-radius:14px;border:1px solid
 <div style="margin-top:14px"><button class="cta" id="go" data-copy type="button">Send</button></div></div>
 <div class="card"><button id="pause">Pause</button> <button id="resume">Resume</button> <button id="stop">Stop</button>
 <details style="margin-top:14px"><summary id="advanced">Advanced</summary><select id="reminder" disabled></select><div class="muted" id="limits"></div></details></div>
-<footer class="muted">muse-codex-bridge · 0.1.0-rc.8 · Author: Gdi01d</footer>
+<footer class="muted">muse-codex-bridge · 0.1.0-rc.9 · Author: Gdi01d</footer>
 </div><dialog id="auth"><form method="dialog"><label id="key-label" for="bridge-key"></label>
 <input id="bridge-key" type="password" autocomplete="off" required>
 <button value="cancel" formnovalidate id="key-cancel"></button><button value="ok" id="key-ok"></button>
@@ -62,7 +62,7 @@ for(const [id,value] of [['#ben','en'],['#bzh','zh']]){
  const button=$(id);button.classList.toggle('on',locale===value);button.setAttribute('aria-pressed',String(locale===value));
  button.onclick=()=>{if(locale===value)return;try{localStorage.setItem(langKey,value);location.reload();}catch{alert(translate('儲存失敗，請重試。'));}};
 }
-const [overview,tasks,,dispatch]=all('.card'), title=$('#status'),nums=all('.nums b');
+const overview=$('.nums').closest('.card'),tasks=$('#task-list'),dispatch=$('#go').closest('.card'),title=$('#status'),nums=all('.nums b');
 const [project,,modelChoice,effortChoice]=dispatch.querySelectorAll('select'),spec=$('#ta'),send=$('#go');
 spec.placeholder=translate('要 Codex 做什麼，一句話說清就行');
 const pairAddress=$('#pairing-address'), pairCode=$('#pairing-code');
@@ -149,7 +149,7 @@ async function refresh(){
   const age=(Date.now()-Date.parse(s.heartbeat?.time))/1000, alive=s.heartbeat?.scheduler_alive===true&&age>=-5&&age<15;
   const banner=document.querySelector('#update-banner');banner.hidden=!s.update_available;banner.replaceChildren();if(s.update_available&&s.update_url){const link=document.createElement('a');link.href=s.update_url;link.target='_blank';link.rel='noopener';link.textContent=locale==='en'?'A new version is available — Muse will tell you and guide you through updating':'有新版本，Muse 會告訴你並帶你更新';banner.append(link);}
   title.textContent=alive&&!s.stopping?(s.desktop_tools?.verified_connected===true?(locale==='en'?'Bridge ready · Codex desktop connected':'橋可用 · 桌面 Codex 已連接'):copy('Bridge running · Codex desktop not connected yet','橋運行中 · 桌面 Codex 尚未連接')):(s.stopping||s.heartbeat?.scheduler_alive===false?stopped():translate('排程未確認'));overview.querySelector('.dot').hidden=!alive||s.stopping;
-  nums[0].textContent=s.running.length;nums[1].textContent=s.queue.length;nums[2].textContent=r.results.filter(t=>t.status==='done').length;nums[2].title=translate('最近回傳結果中的完成數');nums[3].textContent=Number.isFinite(age)?Math.max(0,Math.floor(age))+(locale==='en'?'s':' 秒'):'—';
+  nums[0].textContent=s.running.length;nums[1].textContent=s.queue.length;nums[2].textContent=r.results.filter(t=>t.status==='done').length;nums[2].title=translate('最近回傳結果中的完成數');nums[3].textContent=Number.isFinite(Date.parse(s.heartbeat?.time))?new Date(s.heartbeat.time).toLocaleTimeString(locale==='en'?'en-US':'zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';
   taskRows=[];
   const add=(time,...copy)=>taskRows.push({time:Date.parse(time)||0,copy});
   const active=[...s.running,...(s.waiting||[])];

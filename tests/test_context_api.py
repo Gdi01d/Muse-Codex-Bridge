@@ -135,6 +135,13 @@ class ContextApiTests(unittest.TestCase):
         self.assertIn('update-banner', HTML)
         self.assertIn('tailscale-wizard', HTML)
 
+    def test_console_stats_bind_to_explicit_elements(self):
+        self.assertIn('id="task-list"', HTML)
+        self.assertIn("tasks=$('#task-list')", HTML)
+        self.assertIn("dispatch=$('#go').closest('.card')", HTML)
+        self.assertNotIn("[overview,tasks,,dispatch]=all('.card')", HTML)
+        self.assertIn("Date.parse(s.heartbeat?.time)", HTML)
+
 if __name__ == '__main__':
     unittest.main()
 
