@@ -21,7 +21,7 @@ from urllib.parse import parse_qs, urlsplit
 import uuid
 import urllib.request
 
-VERSION = "0.1.0-rc.9"
+VERSION = "0.1.0-rc.10"
 RELEASE_URL = "https://api.github.com/repos/" + "Gdi" + "01d/Muse-Codex-Bridge/releases/latest"
 UPDATE_CACHE_SECONDS = 86400
 
@@ -48,7 +48,7 @@ def release_update(root):
             except (UnboundLocalError, AttributeError):
                 latest, url = None, None
     return {"version": VERSION, "latest_version": latest, "update_url": url,
-            "update_available": bool(latest and latest != VERSION)}
+            "update_available": is_newer_release(latest)}
 
 from chief_cat_doorbell import save, now, claim
 from doorbell_scheduler import validate

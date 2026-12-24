@@ -34,7 +34,7 @@ select,textarea{width:100%;padding:13px 16px;border-radius:14px;border:1px solid
 <div style="margin-top:14px"><button class="cta" id="go" data-copy type="button">Send</button></div></div>
 <div class="card"><button id="pause">Pause</button> <button id="resume">Resume</button> <button id="stop">Stop</button>
 <details style="margin-top:14px"><summary id="advanced">Advanced</summary><select id="reminder" disabled></select><div class="muted" id="limits"></div></details></div>
-<footer class="muted">muse-codex-bridge · 0.1.0-rc.9 · Author: Gdi01d</footer>
+<footer class="muted">muse-codex-bridge · 0.1.0-rc.10 · Author: Gdi01d</footer>
 </div><dialog id="auth"><form method="dialog"><label id="key-label" for="bridge-key"></label>
 <input id="bridge-key" type="password" autocomplete="off" required>
 <button value="cancel" formnovalidate id="key-cancel"></button><button value="ok" id="key-ok"></button>
