@@ -560,7 +560,14 @@ def dispatch(client, workspace, project, prompt, record, persist, strict=False,
         if section:
             thread = client.request("thread/read", {"threadId": target_id})["thread"]
             if Path(thread["cwd"]).resolve() != Path(workspace).resolve():
-                raise ValueError("指定的會話不屬於此工作區")
+                receipt = record.get("native_submission") or {}
+                if submission_id and receipt.get("submission_id") == submission_id:
+                    # Recovery of an existing submission cannot certify that it never ran.
+                    raise ValueError("指定的會話不屬於此工作區")
+                # thread/read is read-only. This task has not sent a prompt or mutated a project.
+                return {"status": "rejected", "reason": "thread_workspace_mismatch",
+                        "exit_code": 1, "effects_unknown": False,
+                        "thread_id": target_id, "report": "指定的會話不屬於此工作區；未派發任務。"}
             if desktop_only:
                 # Prefer the desktop queue without overriding its execution policy.
                 previous = record.get("thread_id")

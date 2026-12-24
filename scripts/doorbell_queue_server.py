@@ -85,8 +85,14 @@ def queue_visibility(root, workspace):
     from doorbell_scheduler import workspace_key, NATIVE_TERMINAL_STATES
     def read(path):
         return json.loads(path.read_text(encoding="utf-8"))
-    journals = {p.name: read(p) for p in (root / "local-pending").glob("*.json")
-                if not (root / "local-done" / p.name).exists()}
+    journals = {}
+    uncertain = set()
+    for path in (root / "local-pending").glob("*.json"):
+        journal = read(path)
+        if journal.get("effects_unknown") or journal.get("effects_running"):
+            uncertain.add(path.name)
+        if path.name in uncertain or not (root / "local-done" / path.name).exists():
+            journals[path.name] = journal
     registry = root / "appserver-projects.json"
     projects = read(registry) if registry.exists() else {}
     tasks = [(p.name, read(p)) for p in (root / "local-queue").glob("*.json")
@@ -95,7 +101,7 @@ def queue_visibility(root, workspace):
     result = []
     for name, task in tasks:
         own = journals.get(name, {})
-        if own.get("status") == "running":
+        if own.get("status") == "running" and name not in uncertain:
             continue
         project = task.get("project", workspace)
         key = workspace_key(task.get("workspace", workspace))
@@ -112,8 +118,10 @@ def queue_visibility(root, workspace):
                     (item.get("workspace") and workspace_key(item["workspace"]) == key)):
                 blockers.append({"task_id": other, "project": item.get("project"),
                                  "workspace": item.get("workspace"), "thread_id": item.get("thread_id"),
-                                 "scope": "project" if item.get("project") == project else "workspace"})
-                reasons.append("同項目或同工作區前單尚未釋放")
+                                 "scope": "project" if item.get("project") == project else "workspace",
+                                 **({"reason": "effects_unreconciled"} if other in uncertain else {})})
+                reasons.append("前單外部效果尚未對帳；為避免重複執行而保留鎖"
+                               if other in uncertain else "同項目或同工作區前單尚未釋放")
         for alias, record in projects.items():
             receipt = record.get("native_submission")
             if (alias == project or (record.get("workspace") and workspace_key(record["workspace"]) == key)) and (
@@ -123,12 +131,14 @@ def queue_visibility(root, workspace):
                                  "thread_id": record.get("thread_id"), "scope": "project_binding"})
                 reasons.append("項目綁定仍有未對帳提交或換窗待處理")
         for other, item in journals.items():
-            if other != name and thread_id and item.get("thread_id") == thread_id:
+            if (other != name and thread_id and item.get("thread_id") == thread_id
+                    and not (root / "local-done" / other).exists()):
                 blockers.append({"task_id": other, "project": item.get("project"),
                                  "workspace": item.get("workspace"), "thread_id": thread_id,
                                  "scope": "session"})
                 reasons.append("同會話前單尚未釋放；會話寫入權需由執行端確認")
-        if sum(j.get("status") == "running" for j in journals.values()) >= 2:
+        if sum(j.get("status") == "running" and not (root / "local-done" / name).exists()
+               for name, j in journals.items()) >= 2:
             reasons.append("兩個執行名額已有執行紀錄")
         result.append({"task_id": name, "position": len(result) + 1,
                        "position_basis": "priority_then_task_id_not_start_guarantee",
@@ -1162,6 +1172,23 @@ def validate_host(host):
     return str(address)
 
 
+SCHEDULER_STALL_SECONDS = 30
+
+
+def scheduler_health(started, last_scan, error, alive, clock):
+    last_clock, last_time = last_scan if last_scan is not None else (started, None)
+    if not alive:
+        state = "stopped"
+    elif clock - last_clock >= SCHEDULER_STALL_SECONDS:
+        state = "stalled"
+    elif error:
+        state = "degraded"
+    else:
+        state = "scanning" if last_scan is not None else "starting"
+    return {"scheduler_state": state, "scheduler_last_scan_at": last_time,
+            "scheduler_last_error": error}
+
+
 def serve(state_dir, workspace, verifier, port=PORT, once=False, host="127.0.0.1", verifier_path=None, console_port=None):
     state_dir.mkdir(parents=True, exist_ok=True)
     with claim(state_dir / "listener.lock"):
@@ -1184,6 +1211,14 @@ def _serve(state_dir, workspace, verifier, port=PORT, once=False, host="127.0.0.
     server.active_scheduler = False
     server.scheduler_wakeup = threading.Event()
     stopping = threading.Event()
+    scheduler_started = time.monotonic()
+    last_scan = scheduler_error = None
+
+    def scanned():
+        nonlocal last_scan, scheduler_error
+        last_scan = (time.monotonic(), now())
+        scheduler_error = None
+
     def heartbeat():
         next_tick = 0
         error_reported = False
@@ -1191,7 +1226,9 @@ def _serve(state_dir, workspace, verifier, port=PORT, once=False, host="127.0.0.
             try:
                 save(state_dir / "heartbeat.json", {"time": now(), "pid": os.getpid(),
                                                    "active_scheduler": server.active_scheduler,
-                                                   "scheduler_alive": scheduler.is_alive()})
+                                                   "scheduler_alive": scheduler.is_alive(),
+                                                   **scheduler_health(scheduler_started, last_scan, scheduler_error,
+                                                                      scheduler.is_alive(), time.monotonic())})
                 if time.monotonic() >= next_tick:
                     from doorbell_reports import tick
                     with MUTATION_LOCK:
@@ -1214,14 +1251,16 @@ def _serve(state_dir, workspace, verifier, port=PORT, once=False, host="127.0.0.
                         print("reporting/error: local persistence unavailable", flush=True)
             stopping.wait(2)
     def worker():
+        nonlocal scheduler_error
         try:
             with claim(state_dir / "queue.lock"):
                 while not stopping.is_set() and not (state_dir / "STOP").exists():
                     try:
                         server.active_scheduler = True
                         reconcile_finished_submissions(state_dir, inspect_codex)
-                        drain(state, path, mutation_lock=MUTATION_LOCK)
+                        drain(state, path, mutation_lock=MUTATION_LOCK, on_scan=scanned)
                     except Exception as exc:
+                        scheduler_error = type(exc).__name__
                         append_event(state_dir, None, "scheduler/error", {"error": f"{type(exc).__name__}: {exc}"})
                     finally:
                         server.active_scheduler = False

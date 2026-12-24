@@ -137,7 +137,7 @@ const stages={
 const outcomes={done:[translate('已完成'),'可查看完整結果'],failed:['未成功','下一步：查看失敗原因'],blocked:['卡住','下一步：查看阻塞原因'],cancelled:['已取消','不用再等這筆'],rejected:['未受理','下一步：查看拒絕原因'],attention:['待確認','下一步：核對原對話和結果']};
 function elapsed(start){const n=Math.floor((Date.now()-Date.parse(start))/1000);return n<0||!Number.isFinite(n)?translate('耗時未知'):locale==='en'?(n>=60?Math.floor(n/60)+'m '+n%60+'s':n+'s'):n>=60?'已跑 '+Math.floor(n/60)+' 分 '+n%60+' 秒':'已跑 '+n+' 秒';}
 function projectName(t){const v=t.project||t.request?.project;return typeof v==='string'&&v.trim()&&!/[\\/]/.test(v)?v:translate('未命名項目');}
-function waitReason(t){const scopes=new Set((t.blockers||[]).map(v=>v.scope));if(scopes.has('workspace'))return translate('等同工作區的前一筆收尾');if(scopes.has('project')||scopes.has('project_binding'))return translate('等同項目的前一筆收尾');if(scopes.has('session'))return translate('等原對話可接單');return translate('等排程安排；目前沒有已確認的卡點');}
+function waitReason(t){if(t.blockers?.some(b=>b.reason==='effects_unreconciled'))return copy('Waiting for earlier work to be verified','等確認前一筆是否已產生外部效果；不重跑');const scopes=new Set((t.blockers||[]).map(v=>v.scope));if(scopes.has('workspace'))return translate('等同工作區的前一筆收尾');if(scopes.has('project')||scopes.has('project_binding'))return translate('等同項目的前一筆收尾');if(scopes.has('session'))return translate('等原對話可接單');return translate('等排程安排；目前沒有已確認的卡點');}
 function renderTaskPage(){
  for(const n of tasks.querySelectorAll('.row'))n.remove();
  for(const entry of taskRows.sort((a,b)=>b.time-a.time).slice(0,5))row(...entry.copy);
@@ -147,8 +147,11 @@ async function refresh(){
  try{
   const [s,r,p]=await Promise.all([api('/status'),api('/results'),api('/projects')]);
   const age=(Date.now()-Date.parse(s.heartbeat?.time))/1000, alive=s.heartbeat?.scheduler_alive===true&&age>=-5&&age<15;
+  const schedulerState=s.heartbeat?.scheduler_state, schedulerReady=alive&&schedulerState==='scanning';
+  const stalled=alive&&(schedulerState==='stalled'||schedulerState==='degraded');
+  const blocked=s.queue.some(t=>t.blockers?.some(b=>b.reason==='effects_unreconciled'));
   const banner=document.querySelector('#update-banner');banner.hidden=!s.update_available;banner.replaceChildren();if(s.update_available&&s.update_url){const link=document.createElement('a');link.href=s.update_url;link.target='_blank';link.rel='noopener';link.textContent=locale==='en'?'A new version is available — Muse will tell you and guide you through updating':'有新版本，Muse 會告訴你並帶你更新';banner.append(link);}
-  title.textContent=alive&&!s.stopping?(s.desktop_tools?.verified_connected===true?(locale==='en'?'Bridge ready · Codex desktop connected':'橋可用 · 桌面 Codex 已連接'):copy('Bridge running · Codex desktop not connected yet','橋運行中 · 桌面 Codex 尚未連接')):(s.stopping||s.heartbeat?.scheduler_alive===false?stopped():translate('排程未確認'));overview.querySelector('.dot').hidden=!alive||s.stopping;
+  title.textContent=s.stopping||s.heartbeat?.scheduler_alive===false?stopped():stalled?copy('Scheduler is not making progress','排程器未正常前進，請查看狀態'):blocked?copy('Queue blocked by earlier unverified work','佇列被前單的未對帳結果擋住'):schedulerReady?(s.desktop_tools?.verified_connected===true?copy('Bridge ready · Codex desktop connected','橋可用 · 桌面 Codex 已連接'):copy('Bridge running · Codex desktop not connected yet','橋運行中 · 桌面 Codex 尚未連接')):translate('排程未確認');overview.querySelector('.dot').hidden=!schedulerReady||blocked||s.stopping;
   nums[0].textContent=s.running.length;nums[1].textContent=s.queue.length;nums[2].textContent=r.results.filter(t=>t.status==='done').length;nums[2].title=translate('最近回傳結果中的完成數');nums[3].textContent=Number.isFinite(Date.parse(s.heartbeat?.time))?new Date(s.heartbeat.time).toLocaleTimeString(locale==='en'?'en-US':'zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';
   taskRows=[];
   const add=(time,...copy)=>taskRows.push({time:Date.parse(time)||0,copy});

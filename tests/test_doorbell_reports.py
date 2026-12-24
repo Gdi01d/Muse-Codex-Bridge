@@ -301,7 +301,7 @@ class ReportTests(unittest.TestCase):
                 stopped.set()
             def server_close(self):
                 pass
-        def blocked_drain(*args, mutation_lock):
+        def blocked_drain(*args, mutation_lock, on_scan):
             entered.set()
             if not heartbeat_during_drain.wait(5):
                 failures.append("no heartbeat tick during blocked drain")
@@ -349,7 +349,7 @@ class ReportTests(unittest.TestCase):
         def event(root, task, kind, value):
             errors.append((task, kind, value))
         with patch.object(api, "ThreadingHTTPServer", FakeServer), \
-                patch("doorbell_scheduler.drain", side_effect=lambda *args, mutation_lock: stopped.wait(9)), \
+                patch("doorbell_scheduler.drain", side_effect=lambda *args, mutation_lock, on_scan: stopped.wait(9)), \
                 patch.object(api, "save", side_effect=tracked_save), \
                 patch.object(api.time, "monotonic", side_effect=lambda: clock[0]), \
                 patch.object(api, "append_event", side_effect=event), \

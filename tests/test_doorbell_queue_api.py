@@ -163,6 +163,38 @@ class QueueApiTests(unittest.TestCase):
         self.assertTrue(all(b["task_id"] == "running.json" for b in queue[0]["blockers"]))
         self.assertTrue(queue[1]["cancel_requested"])
 
+    def test_archived_unknown_effects_remain_visible_until_reconciled(self):
+        for directory in ("local-queue", "local-pending", "local-done"):
+            (self.root / directory).mkdir(exist_ok=True)
+        workspace = str(self.root)
+        for name, project, cwd in (("same.json", "p", workspace),
+                                   ("alias.json", "alias", workspace),
+                                   ("independent.json", "other", str(self.root / "other"))):
+            api.save(self.root / "local-queue" / name,
+                     {"spec": "x", "project": project, "workspace": cwd})
+        journal = {"status": "failed", "project": "p", "workspace": workspace,
+                   "effects_unknown": True, "appserver_exited": True}
+        evidence = self.root / "local-pending" / "old.json"
+        api.save(evidence, journal)
+        api.save(self.root / "local-done" / "old.json", journal)
+        queue = {x["task_id"]: x for x in api.queue_visibility(self.root, workspace)}
+        for name, scope in (("same.json", "project"), ("alias.json", "workspace")):
+            self.assertEqual([(b["task_id"], b["scope"], b["reason"]) for b in queue[name]["blockers"]],
+                             [("old.json", scope, "effects_unreconciled")])
+        self.assertEqual(queue["independent.json"]["blockers"], [])
+        api.save(evidence, {**journal, "effects_unknown": False})
+        self.assertTrue(all(not x["blockers"] for x in api.queue_visibility(self.root, workspace)))
+
+    def test_scheduler_health_requires_recent_work_not_just_a_live_thread(self):
+        health = api.scheduler_health
+        scan = (15, "scan-time")
+        self.assertEqual(health(10, None, None, True, 11)["scheduler_state"], "starting")
+        self.assertEqual(health(10, scan, None, True, 44)["scheduler_state"], "scanning")
+        self.assertEqual(health(10, scan, "OSError", True, 44)["scheduler_state"], "degraded")
+        self.assertEqual(health(10, scan, None, True, 45)["scheduler_state"], "stalled")
+        self.assertEqual(health(10, scan, None, False, 16)["scheduler_state"], "stopped")
+        self.assertEqual(health(10, scan, None, True, 45)["scheduler_last_scan_at"], "scan-time")
+
     def test_merge_is_idempotent_and_rejects_claimed_or_cancelled(self):
         _, queued = self.post("/task", {"spec": "original"})
         name = queued["queued"]

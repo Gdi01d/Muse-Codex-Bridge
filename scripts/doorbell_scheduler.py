@@ -65,7 +65,7 @@ def validate(data, default_workspace):
     return project, workspace_key(workspace), priority
 
 
-def drain(state, path, *, mutation_lock=None):
+def drain(state, path, *, mutation_lock=None, on_scan=None):
     """Caller holds OS queue lock; claims are written before starting workers."""
     if mutation_lock is None:
         from doorbell_queue_server import MUTATION_LOCK
@@ -73,6 +73,8 @@ def drain(state, path, *, mutation_lock=None):
     root = path.parent
     queue = root / "local-queue"
     if not queue.exists():
+        if on_scan is not None:
+            on_scan()
         return False
     done, pending, cancelled = (root / name for name in
                                 ("local-done", "local-pending", "local-cancel"))
@@ -546,6 +548,8 @@ def drain(state, path, *, mutation_lock=None):
                                                    "effort": data.get("effort", "low")})
                     active[task.name] = (workers.submit(execute, task, data, project, workspace, record, recovering_native), project, workspace)
                     handled = True
+            if on_scan is not None:
+                on_scan()
             if not active:
                 break
             time.sleep(.1 if modern else .05)

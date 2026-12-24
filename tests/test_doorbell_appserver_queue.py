@@ -154,6 +154,20 @@ class NativeProjectTests(unittest.TestCase):
         self.assertTrue(log[0][1]["capabilities"]["experimentalApi"])
         self.assertEqual(result["thread_id"], "existing")
 
+    def test_workspace_mismatch_is_known_rejection_before_dispatch(self):
+        workspace = Path.cwd()
+        client, persist = Mock(), Mock()
+        client.request.side_effect = lambda method, params: (
+            {"thread": {"cwd": str(workspace.parent)}} if method == "thread/read" else {})
+        result = app.dispatch(client, str(workspace), "bridge", "test", {}, persist,
+                              section=True, selected_thread_id="existing", submission_id="task",
+                              desktop_only=True)
+        self.assertEqual(result["status"], "rejected")
+        self.assertEqual(result["reason"], "thread_workspace_mismatch")
+        self.assertIs(result["effects_unknown"], False)
+        self.assertEqual([c.args[0] for c in client.request.call_args_list], ["initialize", "thread/read"])
+        persist.assert_not_called()
+
     def test_new_local_thread_refuses_to_take_desktop_writer(self):
         c = Mock()
         persist = Mock()
