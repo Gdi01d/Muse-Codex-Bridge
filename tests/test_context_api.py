@@ -16,6 +16,11 @@ from doorbell_window import HTML
 
 
 class ContextApiTests(unittest.TestCase):
+    def test_release_update_includes_version_fields_without_error(self):
+        result = api.release_update(self.root)
+        self.assertEqual(result["version"], api.VERSION)
+        self.assertIn("update_available", result)
+
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)

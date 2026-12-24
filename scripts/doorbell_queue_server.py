@@ -21,9 +21,18 @@ from urllib.parse import parse_qs, urlsplit
 import uuid
 import urllib.request
 
-VERSION = "0.1.0-rc.10"
+VERSION = "0.1.0-rc.11"
 RELEASE_URL = "https://api.github.com/repos/" + "Gdi" + "01d/Muse-Codex-Bridge/releases/latest"
 UPDATE_CACHE_SECONDS = 86400
+
+def is_newer_release(latest, current=VERSION):
+    def key(value):
+        m = re.fullmatch(r"(?:v)?(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?", str(value or ""))
+        if not m: return None
+        a,b,c,d=(int(x) if x is not None else None for x in m.groups())
+        return (a,b,c,0 if d is None else 1,-1 if d is None else d)
+    n,l=key(latest),key(current)
+    return n is not None and l is not None and n > l
 
 def release_update(root):
     cache = root / "release-cache.json"
@@ -31,7 +40,7 @@ def release_update(root):
     url = None
     try:
         cached = json.loads(cache.read_text(encoding="utf-8"))
-        if time.time() - cached["checked_at"] < UPDATE_CACHE_SECONDS:
+        if time.time() - cached["checked_at"] < UPDATE_CACHE_SECONDS and not is_newer_release(VERSION, cached.get("latest_version")):
             latest, url = cached.get("latest_version"), cached.get("update_url")
     except (OSError, ValueError, KeyError, TypeError):
         pass
@@ -1318,6 +1327,10 @@ def main():
     parser.add_argument("--host", default="127.0.0.1", help="Exact loopback or Tailscale IPv4; never wildcard/public")
     args = parser.parse_args()
     args.state_dir.mkdir(parents=True, exist_ok=True)
+    lock = args.state_dir / "listener.lock"
+    if lock.exists():
+        try: lock.unlink()
+        except OSError: pass
     with (args.state_dir / "resident.log").open("a", encoding="utf-8", buffering=1) as log:
         with contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
             try:
@@ -1336,4 +1349,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

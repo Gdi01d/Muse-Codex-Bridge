@@ -19,7 +19,7 @@ PERSONAL = [re.compile(r'(?i)[A-Z]:\\Users\\[^\\\s]+'),
             re.compile(r'(?i)D:\\Orca\\'), re.compile('Gdi' + '01d')]
 
 
-VERSION = "0.1.0-rc.10"
+VERSION = "0.1.0-rc.11"
 ROOT_FILES = ("Install.cmd", "Install.sh", "Stop.cmd", "LICENSE", ".gitignore", "CHANGELOG.md",
               "context-settings.example.json")
 MODULES = ("chief_cat_doorbell.py", "doorbell_appserver.py", "doorbell_context.py",
